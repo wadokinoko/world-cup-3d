@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "ClubProfile": {
+      "title": "ClubProfile",
+      "description": "Private club progression, squad roster, formation, currencies, unlocked celebrations, and settings for a player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "favoriteNation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 8,
+          "pattern": "^[A-Z]{2,4}$"
+        },
+        "coins": {
+          "type": "number"
+        },
+        "gems": {
+          "type": "number"
+        },
+        "formation": {
+          "type": "string",
+          "enum": ["4-3-3", "4-2-3-1", "3-5-2", "4-4-2", "5-3-2"]
+        },
+        "graphicsQuality": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "ultra"]
+        },
+        "activeBallId": {
+          "type": "string",
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "unlockedCelebrations": {
+          "type": "array",
+          "description": "List of unlocked celebration IDs (max 30)."
+        },
+        "unlockedBalls": {
+          "type": "array",
+          "description": "List of unlocked match ball IDs (max 20)."
+        },
+        "ownedPlayers": {
+          "type": "array",
+          "description": "List of owned gacha/squad player objects (max 80)."
+        },
+        "lineupIds": {
+          "type": "array",
+          "description": "Ordered 11 starting player IDs matching formation slots."
+        },
+        "completedMissions": {
+          "type": "array",
+          "description": "IDs of claimed mission rewards (max 30)."
+        },
+        "elo": {
+          "type": "number"
+        },
+        "wins": {
+          "type": "number"
+        },
+        "draws": {
+          "type": "number"
+        },
+        "losses": {
+          "type": "number"
+        },
+        "titles": {
+          "type": "number"
+        },
+        "goalsFor": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "clubName",
+        "favoriteNation",
+        "coins",
+        "gems",
+        "formation",
+        "graphicsQuality",
+        "activeBallId",
+        "unlockedCelebrations",
+        "unlockedBalls",
+        "ownedPlayers",
+        "lineupIds",
+        "completedMissions",
+        "elo",
+        "wins",
+        "draws",
+        "losses",
+        "titles",
+        "goalsFor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public competitive ranking record for global World Cup leaderboard (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clubName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "nationCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 8,
+          "pattern": "^[A-Z]{2,4}$"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "elo": {
+          "type": "number"
+        },
+        "wins": {
+          "type": "number"
+        },
+        "draws": {
+          "type": "number"
+        },
+        "losses": {
+          "type": "number"
+        },
+        "titles": {
+          "type": "number"
+        },
+        "goalsFor": {
+          "type": "number"
+        },
+        "squadRating": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "clubName",
+        "nationCode",
+        "isPublic",
+        "elo",
+        "wins",
+        "draws",
+        "losses",
+        "titles",
+        "goalsFor",
+        "squadRating",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/clubs/{clubId}": {
+      "schema": { "$ref": "#/entities/ClubProfile" },
+      "description": "Private player club document keyed by user UID."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public global ranking entry keyed by user UID."
+    }
+  }
+}

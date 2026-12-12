@@ -1,0 +1,8 @@
+{
+  "name": "World Cup 3D: Championship Edition",
+  "description": "Authentic 3D World Cup football game featuring era and host selection, FIFA tournament rules, smooth 3D players, referee cards, custom goal celebrations, tactical pitch formation, gacha, shop, and online multiplayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

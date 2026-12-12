@@ -1,0 +1,161 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidNationCode(code) {
+      return code is string && code.size() >= 2 && code.size() <= 8 && code.matches('^[A-Z]{2,4}$');
+    }
+
+    function isValidClub(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clubName', 'favoriteNation', 'coins', 'gems',
+          'formation', 'graphicsQuality', 'activeBallId',
+          'unlockedCelebrations', 'unlockedBalls', 'ownedPlayers',
+          'lineupIds', 'completedMissions', 'elo', 'wins', 'draws',
+          'losses', 'titles', 'goalsFor', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clubName', 'favoriteNation', 'coins', 'gems',
+          'formation', 'graphicsQuality', 'activeBallId',
+          'unlockedCelebrations', 'unlockedBalls', 'ownedPlayers',
+          'lineupIds', 'completedMissions', 'elo', 'wins', 'draws',
+          'losses', 'titles', 'goalsFor', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.clubName is string && data.clubName.size() >= 1 && data.clubName.size() <= 40
+        && isValidNationCode(data.favoriteNation)
+        && data.coins is number && data.coins >= 0 && data.coins <= 100000000
+        && data.gems is number && data.gems >= 0 && data.gems <= 10000000
+        && data.formation is string && data.formation in ['4-3-3', '4-2-3-1', '3-5-2', '4-4-2', '5-3-2']
+        && data.graphicsQuality is string && data.graphicsQuality in ['low', 'medium', 'high', 'ultra']
+        && isValidId(data.activeBallId) && data.activeBallId.size() <= 48
+        && data.unlockedCelebrations is list && data.unlockedCelebrations.size() >= 3 && data.unlockedCelebrations.size() <= 30
+        && data.unlockedCelebrations[0] is string
+        && data.unlockedBalls is list && data.unlockedBalls.size() >= 1 && data.unlockedBalls.size() <= 20
+        && data.unlockedBalls[0] is string
+        && data.ownedPlayers is list && data.ownedPlayers.size() <= 80
+        && (data.ownedPlayers.size() == 0 || data.ownedPlayers[0] is map)
+        && data.lineupIds is list && data.lineupIds.size() <= 11
+        && (data.lineupIds.size() == 0 || data.lineupIds[0] is string)
+        && data.completedMissions is list && data.completedMissions.size() <= 30
+        && (data.completedMissions.size() == 0 || data.completedMissions[0] is string)
+        && data.elo is number && data.elo >= 0 && data.elo <= 10000
+        && data.wins is number && data.wins >= 0 && data.wins <= 100000
+        && data.draws is number && data.draws >= 0 && data.draws <= 100000
+        && data.losses is number && data.losses >= 0 && data.losses <= 100000
+        && data.titles is number && data.titles >= 0 && data.titles <= 10000
+        && data.goalsFor is number && data.goalsFor >= 0 && data.goalsFor <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'clubName', 'nationCode', 'isPublic',
+          'elo', 'wins', 'draws', 'losses', 'titles', 'goalsFor',
+          'squadRating', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'clubName', 'nationCode', 'isPublic',
+          'elo', 'wins', 'draws', 'losses', 'titles', 'goalsFor',
+          'squadRating', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.clubName is string && data.clubName.size() >= 1 && data.clubName.size() <= 40
+        && isValidNationCode(data.nationCode)
+        && data.isPublic is bool
+        && data.elo is number && data.elo >= 0 && data.elo <= 10000
+        && data.wins is number && data.wins >= 0 && data.wins <= 100000
+        && data.draws is number && data.draws >= 0 && data.draws <= 100000
+        && data.losses is number && data.losses >= 0 && data.losses <= 100000
+        && data.titles is number && data.titles >= 0 && data.titles <= 10000
+        && data.goalsFor is number && data.goalsFor >= 0 && data.goalsFor <= 1000000
+        && data.squadRating is number && data.squadRating >= 40 && data.squadRating <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Connection test sentinel
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Private Club Profile
+    match /clubs/{clubId} {
+      allow get: if isSignedIn() && isValidId(clubId) && request.auth.uid == clubId;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isEmailVerified()
+        && isValidId(clubId)
+        && request.auth.uid == clubId
+        && isValidClub(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(clubId)
+        && request.auth.uid == clubId
+        && isValidClub(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clubName', 'favoriteNation', 'coins', 'gems',
+          'formation', 'graphicsQuality', 'activeBallId',
+          'unlockedCelebrations', 'unlockedBalls', 'ownedPlayers',
+          'lineupIds', 'completedMissions', 'elo', 'wins', 'draws',
+          'losses', 'titles', 'goalsFor', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Public Global Leaderboard (Zero PII)
+    match /leaderboard/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) && (resource.data.isPublic == true || resource.data.ownerId == request.auth.uid);
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+      allow create: if isEmailVerified()
+        && isValidId(entryId)
+        && request.auth.uid == entryId
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified()
+        && isValidId(entryId)
+        && request.auth.uid == entryId
+        && isValidLeaderboardEntry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clubName', 'nationCode', 'isPublic',
+          'elo', 'wins', 'draws', 'losses', 'titles', 'goalsFor',
+          'squadRating', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

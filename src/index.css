@@ -1,0 +1,364 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Barlow Condensed', 'Noto Sans JP', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #090d16;
+    color: #f1f5f9;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+}
+
+/* Luxury Player Card (.pc) System */
+@property --ga {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.pc {
+  --ground: #0b1511;
+  --chalk: #eef3e8;
+  --chalk-dim: #93ab9b;
+  --rc: #7d8a82;
+  position: relative;
+  border: 2px solid var(--rc);
+  border-radius: 12px;
+  background: var(--ground);
+  color: var(--chalk);
+  text-align: left;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+}
+
+.pc:hover {
+  transform: translateY(-2px);
+}
+
+.pc.sel {
+  outline: 2px solid var(--chalk);
+}
+
+.pc.hi {
+  box-shadow: 0 0 14px var(--rc);
+}
+
+.pc .cpvb {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(90deg, #003893 60%, #cf2027);
+  border: 1px solid #f7d116;
+  box-shadow: 0 0 6px rgba(74, 168, 255, 0.8);
+  z-index: 4;
+}
+
+.pc .cpvb.bdb {
+  background: linear-gradient(90deg, #7a5a00, #e8c24a);
+  color: #2a1f00;
+  border-color: #fff3b0;
+  box-shadow: 0 0 8px rgba(245, 215, 110, 0.9);
+}
+
+.pc .cpvb.qwb {
+  background: linear-gradient(90deg, #5c0a24, #9e1b3d);
+  color: #ffe9a0;
+  border-color: #c9a24a;
+  box-shadow: 0 0 6px rgba(158, 27, 61, 0.9);
+}
+
+.pc .cpvb.wcb {
+  background: linear-gradient(90deg, #10243d, #1c4f7a);
+  color: #ffe9a0;
+  border-color: #c9a24a;
+}
+
+/* N (Normal) */
+.pc[data-r='N'],
+.pc[data-r='rising'] {
+  --rc: #7d8a82;
+  border-style: dashed;
+  background: linear-gradient(160deg, #111b18, var(--ground) 70%);
+}
+
+/* R (Rare) */
+.pc[data-r='R'] {
+  --rc: #5daeff;
+  background: linear-gradient(160deg, #0f2740, var(--ground) 65%);
+  box-shadow: inset 0 0 10px rgba(110, 193, 255, 0.35), 0 0 8px rgba(93, 174, 255, 0.22);
+}
+
+/* SR (Super Rare) */
+.pc[data-r='SR'],
+.pc[data-r='pro'] {
+  --rc: #c58bff;
+  border-style: groove;
+  border-width: 3px;
+  background: linear-gradient(135deg, #2b1646, var(--ground) 68%);
+  box-shadow: 0 0 12px rgba(197, 139, 255, 0.55);
+}
+
+/* SSR (Super Super Rare) */
+.pc[data-r='SSR'] {
+  --rc: #ffd24a;
+  border-style: ridge;
+  border-width: 4px;
+  background: repeating-linear-gradient(135deg, #3d2f06 0 7px, #231a04 7px 14px);
+  box-shadow: 0 0 16px rgba(255, 210, 74, 0.72);
+}
+
+/* UR (Ultra Rare Fire) */
+.pc[data-r='UR'],
+.pc[data-r='world_class'] {
+  --rc: #ff8a2e;
+  border-width: 4px;
+  background: linear-gradient(0deg, #5a1d00, #2a0d00 48%, var(--ground));
+  animation: urFire 1s ease-in-out infinite alternate;
+}
+
+/* GR (Grand Royal Gold) */
+.pc[data-r='GR'] {
+  --rc: #ffd700;
+  border-color: #ffd700;
+  border-width: 4px;
+  background: linear-gradient(135deg, #4d3a05, #1a1302 60%, var(--ground));
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.75), inset 0 0 12px rgba(255, 215, 0, 0.3);
+}
+
+/* PR (Platinum Shimmer) */
+.pc[data-r='PR'] {
+  --rc: #d9d9ff;
+  border-color: transparent;
+  border-width: 4px;
+  background:
+    linear-gradient(var(--ground), #14142a) padding-box,
+    linear-gradient(120deg, #ffffff, #8e94b8, #e8e8ff, #6f7596, #ffffff) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: hkSh 4s linear infinite;
+  box-shadow: 0 0 18px rgba(184, 184, 255, 0.7), inset 0 0 12px rgba(217, 217, 255, 0.3);
+}
+
+/* AR (Aurora Rare) */
+.pc[data-r='AR'] {
+  --rc: #00ffa6;
+  border-color: #00ffa6;
+  border-width: 4px;
+  background: linear-gradient(120deg, #003a2a, #1a0a4a, #00493c, #003a2a);
+  background-size: 300% 300%;
+  animation: aurora 5s ease infinite;
+  box-shadow: 0 0 20px rgba(0, 255, 166, 0.75), inset 0 0 12px rgba(0, 255, 166, 0.32);
+}
+
+/* LD (Limited Diamond) */
+.pc[data-r='LD'] {
+  --rc: #ff9de2;
+  border-width: 4px;
+  border-style: solid;
+  background: linear-gradient(135deg, #3a0f3a, #0f1a3a 60%, var(--ground));
+  animation: ldFx 3.2s linear infinite;
+}
+
+/* BDOR (Ballon d'Or) */
+.pc[data-r='BDOR'] {
+  --rc: #f5d76e;
+  border-color: #f5d76e;
+  border-width: 4px;
+  border-style: double;
+  background: linear-gradient(145deg, #362800, #120e00 58%, var(--ground));
+  box-shadow: 0 0 20px rgba(245, 215, 110, 0.85), inset 0 0 14px rgba(255, 236, 160, 0.35);
+}
+
+/* GOAT (Conic Spin Gold + Shine) */
+.pc[data-r='GOAT'],
+.pc[data-r='icon'] {
+  --rc: #ffd700;
+  overflow: hidden;
+  border: 4px solid transparent;
+  background:
+    radial-gradient(circle at 50% 0, #8a6000, #1d1400 62%, #0a0700) padding-box,
+    conic-gradient(from var(--ga, 0deg), #fff6c4, #ffd700, #ff8f00, #fff6c4, #ffe066, #ff8f00, #fff6c4) border-box;
+  animation: goatSpin 3.2s linear infinite, goatFx 1.2s ease-in-out infinite alternate;
+}
+
+.pc[data-r='GOAT']::after,
+.pc[data-r='icon']::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -70%;
+  width: 42%;
+  height: 220%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: rotate(18deg);
+  animation: goatShine 2.9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pc .goatb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  padding: 2px 0;
+  color: #2b1a00;
+  background: linear-gradient(90deg, #ffe066, #ffb000, #ffe066);
+  box-shadow: 0 0 8px #ffd700;
+  z-index: 3;
+}
+
+/* REALITY (Supreme Cosmic Prism) */
+.pc[data-r='REALITY'] {
+  --rc: #00e5ff;
+  overflow: hidden;
+  border: 4px solid transparent;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.35), transparent 60%) padding-box,
+    linear-gradient(165deg, #02202f, #050b24 55%, #000000) padding-box,
+    linear-gradient(115deg, #00e5ff, #ffffff, #ff4dff, #ffe14d, #4dffb0, #00e5ff) border-box;
+  background-size: 100% 100%, 100% 100%, 300% 300%;
+  animation: realityFx 3.2s linear infinite;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.8), 0 0 36px rgba(255, 77, 255, 0.35), inset 0 0 18px rgba(0, 229, 255, 0.35);
+}
+
+.pc[data-r='REALITY']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.36) 50%, transparent 62%);
+  background-size: 260% 100%;
+  animation: realitySh 2.6s ease-in-out infinite;
+}
+
+.pc .realb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  padding: 2px 0;
+  color: #001018;
+  background: linear-gradient(90deg, #00e5ff, #ffffff, #ff7aff, #ffe14d, #00e5ff);
+  background-size: 300% 100%;
+  animation: realityFx2 3s linear infinite;
+  box-shadow: 0 0 10px #00e5ff;
+  z-index: 3;
+}
+
+@keyframes hkSh {
+  0% { background-position: 0 0, 0% 50%; }
+  100% { background-position: 0 0, 300% 50%; }
+}
+
+@keyframes urFire {
+  from { box-shadow: 0 0 8px #ff6a00, inset 0 -8px 12px rgba(255, 100, 0, 0.32); }
+  to { box-shadow: 0 0 20px #ffb02e, inset 0 -14px 16px rgba(255, 140, 0, 0.5); }
+}
+
+@keyframes aurora {
+  0%, 100% { background-position: 0 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes ldFx {
+  0% { border-color: #ff5f5f; box-shadow: 0 0 18px rgba(255, 95, 95, 0.8); }
+  20% { border-color: #ffd24a; box-shadow: 0 0 18px rgba(255, 210, 74, 0.8); }
+  40% { border-color: #5fff9a; box-shadow: 0 0 18px rgba(95, 255, 154, 0.8); }
+  60% { border-color: #5fd0ff; box-shadow: 0 0 18px rgba(95, 208, 255, 0.8); }
+  80% { border-color: #c05fff; box-shadow: 0 0 18px rgba(192, 95, 255, 0.8); }
+  100% { border-color: #ff5f5f; box-shadow: 0 0 18px rgba(255, 95, 95, 0.8); }
+}
+
+@keyframes goatSpin {
+  to { --ga: 360deg; }
+}
+
+@keyframes goatFx {
+  from { box-shadow: 0 0 12px #ffb000, 0 0 2px #fff6c4, inset 0 0 10px rgba(255, 215, 0, 0.42); }
+  to { box-shadow: 0 0 28px #ffe066, 0 0 12px #ffb000, inset 0 0 20px rgba(255, 224, 102, 0.62); }
+}
+
+@keyframes goatShine {
+  0% { left: -70%; }
+  55%, 100% { left: 140%; }
+}
+
+@keyframes realityFx {
+  0% { background-position: 0 0, 0 0, 0% 50%; }
+  100% { background-position: 0 0, 0 0, 300% 50%; }
+}
+
+@keyframes realityFx2 {
+  from { background-position: 0% 0; }
+  to { background-position: 300% 0; }
+}
+
+@keyframes realitySh {
+  0% { background-position: 130% 0; }
+  100% { background-position: -130% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc[data-r='PR'],
+  .pc[data-r='UR'],
+  .pc[data-r='world_class'],
+  .pc[data-r='AR'],
+  .pc[data-r='LD'],
+  .pc[data-r='GOAT'],
+  .pc[data-r='icon'],
+  .pc[data-r='GOAT']::after,
+  .pc[data-r='icon']::after,
+  .pc[data-r='REALITY'],
+  .pc[data-r='REALITY']::after,
+  .pc .realb {
+    animation: none;
+  }
+}
+
