@@ -17,6 +17,7 @@ import {
   loadClubProfile,
   saveClubProfile,
   signInWithGoogle,
+  consumeGoogleRedirectResult,
   signOutUser,
   syncLeaderboardEntry,
   testFirestoreConnection,
@@ -136,6 +137,11 @@ export default function App() {
   // Startup connection validation & Auth Gate
   useEffect(() => {
     testFirestoreConnection();
+    consumeGoogleRedirectResult().catch((error: unknown) => {
+      const detail = error instanceof Error ? error.message : String(error);
+      console.error('Google sign-in redirect failed:', error);
+      setToastMsg(`Googleログインに失敗しました: ${detail}`);
+    });
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       setAuthReady(true);
@@ -577,7 +583,11 @@ export default function App() {
               </button>
             ) : (
               <button
-                onClick={() => signInWithGoogle()}
+                onClick={() => signInWithGoogle().catch((error: unknown) => {
+                  const detail = error instanceof Error ? error.message : String(error);
+                  console.error('Google sign-in start failed:', error);
+                  showToast(`Googleログインを開始できませんでした: ${detail}`);
+                })}
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />

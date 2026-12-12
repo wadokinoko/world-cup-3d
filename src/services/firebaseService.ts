@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, getRedirectResult, signInWithRedirect, signOut } from 'firebase/auth';
 import {
   collection,
   doc,
@@ -83,7 +83,12 @@ export async function testFirestoreConnection(): Promise<boolean> {
 
 export async function signInWithGoogle() {
   const provider = new GoogleAuthProvider();
-  return signInWithPopup(auth, provider);
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return signInWithRedirect(auth, provider);
+}
+
+export async function consumeGoogleRedirectResult() {
+  return getRedirectResult(auth);
 }
 
 export async function signOutUser() {
